@@ -390,7 +390,12 @@
       display: flex; justify-content: space-between; align-items: center;
       padding: 10px 16px; background: var(--paper); border-bottom: 1px solid var(--line);
     }
-    .p-body { padding: 18px; font-size: 14px; line-height: 1.7; white-space: pre-wrap; }
+    .p-body { padding: 18px; font-size: 14px; line-height: 1.7; white-space: pre-wrap; outline: none; cursor: text; transition: box-shadow .15s; }
+    .p-body:focus { box-shadow: inset 0 0 0 2px var(--lime, #c8ff3d); background: rgba(200,255,61,.04); }
+    .btn-copy, .btn-reset { cursor: pointer; font-family: inherit; }
+    .btn-reset { margin-left: 6px; padding: 6px 9px; font-size: 11px; border: 1px solid currentColor; background: transparent; color: inherit; border-radius: 4px; opacity: .65; }
+    .btn-reset:active { transform: translateY(1px); }
+    .edit-hint { font-size: 11px; opacity: .65; margin-left: 8px; }
     .btn-copy {
       font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 800;
       padding: 6px 12px; border: 1px solid var(--line); background: var(--lime); cursor: pointer;
@@ -1034,7 +1039,7 @@ export const maxDuration = <span class="err">300</span>; // 한 조 전체 눈�
         </div>
 
         <!-- ★ ORCA / NEON 3-STEP AUTO-SETUP & AUDIT PROMPTS ★ -->
-        <div class="sec-h mono"><span>4. Orca (네온)에 바로 먹이는 3단계 프롬프트</span><span>COPY & PASTE</span></div>
+        <div class="sec-h mono"><span>4. Orca (네온)에 바로 먹이는 3단계 프롬프트</span><span>EDIT &amp; COPY</span></div>
         <div class="tabs">
           <button class="tab-btn active" data-t="op-1">STEP 1 · 가입 페이지 + 터미널 키 입력</button>
           <button class="tab-btn" data-t="op-2">STEP 2 · 원클릭 자동 구축·이관</button>
@@ -1045,9 +1050,10 @@ export const maxDuration = <span class="err">300</span>; // 한 조 전체 눈�
           <div class="p-box">
             <div class="p-head">
               <strong class="mono">ORCA PROMPT 1 · 가입 페이지 자동 오픈 + 터미널 원클릭 키 입력기</strong>
+              <span class="edit-hint">클릭해서 수정 가능</span><button class="btn-reset" data-c="oc1">RESET</button>
               <button class="btn-copy" data-c="oc1">COPY</button>
             </div>
-            <div class="p-body" id="oc1">지금부터 내 개발 환경 업그레이드 + 복근사관학교(abs-academy-app) Step 1 비용 최적화를 준비하려고 해.
+            <div class="p-body" id="oc1" contenteditable="true" spellcheck="false">지금부터 내 개발 환경 업그레이드 + 복근사관학교(abs-academy-app) Step 1 비용 최적화를 준비하려고 해.
 너는 지금 코드를 바로 고치지 말고, 먼저 내가 직접 가입·키 발급할 페이지만 브라우저 도구(Aside 또는 ego-browser)로 탭으로 깔끔하게 띄워줘.
 
 [띄워줄 페이지 목록]
@@ -1072,9 +1078,10 @@ export const maxDuration = <span class="err">300</span>; // 한 조 전체 눈�
           <div class="p-box">
             <div class="p-head">
               <strong class="mono">ORCA PROMPT 2 · 가입 완료 후 원클릭 자동 세팅 & Step 1 이관 마스터</strong>
+              <span class="edit-hint">클릭해서 수정 가능</span><button class="btn-reset" data-c="oc2">RESET</button>
               <button class="btn-copy" data-c="oc2">COPY</button>
             </div>
-            <div class="p-body" id="oc2">가입이랑 `.env` 키 입력 끝냈어. 이제 네가 오케스트레이터(네온) 역할로 아래 3단계를 순서대로 자동 세팅해줘. (작업 전 간단한 실행 계획만 먼저 보여주고 바로 진행해)
+            <div class="p-body" id="oc2" contenteditable="true" spellcheck="false">가입이랑 `.env` 키 입력 끝냈어. 이제 네가 오케스트레이터(네온) 역할로 아래 3단계를 순서대로 자동 세팅해줘. (작업 전 간단한 실행 계획만 먼저 보여주고 바로 진행해)
 
 ### 1단계: 필수 스킬 & 워크플로우 자동 세팅
 - 아래 스킬 2개를 README 안내대로 내 컴퓨터에 설치하고 정상 설치 여부까지 검증해줘:
@@ -1104,9 +1111,10 @@ export const maxDuration = <span class="err">300</span>; // 한 조 전체 눈�
           <div class="p-box">
             <div class="p-head">
               <strong class="mono">ORCA PROMPT 3 · 아키텍처 · 비용 폭탄 · 보안 통합 검사기 (적대적 리뷰 + 5줄 ADR)</strong>
+              <span class="edit-hint">클릭해서 수정 가능</span><button class="btn-reset" data-c="oc3">RESET</button>
               <button class="btn-copy" data-c="oc3">COPY</button>
             </div>
-            <div class="p-body" id="oc3">너는 이 프로젝트를 처음 보는 까다로운 시니어 아키텍트 겸 보안 감사관이야. 칭찬은 빼고 실제로 터질 문제만 숫자와 코드 경로 근거로 짚어줘.
+            <div class="p-body" id="oc3" contenteditable="true" spellcheck="false">너는 이 프로젝트를 처음 보는 까다로운 시니어 아키텍트 겸 보안 감사관이야. 칭찬은 빼고 실제로 터질 문제만 숫자와 코드 경로 근거로 짚어줘.
 현재 레포(또는 방금 끝낸 변경사항 / git diff)를 대상으로 아래 4가지를 한 번에 점검해줘:
 
 ### 1. 아키텍처 & 비용 폭탄 검산 (현재 500명 vs 10배 성장 5,000명)
@@ -1315,9 +1323,34 @@ export const maxDuration = <span class="err">300</span>; // 한 조 전체 눈�
     li.querySelector('.chk-sq').textContent = li.classList.contains('on') ? '✓' : '';
   }));
 
-  // Copy Buttons
+  // Copy Buttons (+ editable prompts with localStorage persistence)
+  const PROMPT_KEY = id => 'ot-prompt-' + id;
+  document.querySelectorAll('.p-body[contenteditable]').forEach(el => {
+    el.dataset.orig = el.innerText;
+    const saved = localStorage.getItem(PROMPT_KEY(el.id));
+    if (saved !== null) el.innerText = saved;
+    el.addEventListener('input', () => {
+      if (el.innerText === el.dataset.orig) localStorage.removeItem(PROMPT_KEY(el.id));
+      else localStorage.setItem(PROMPT_KEY(el.id), el.innerText);
+    });
+    // paste as plain text to avoid stray HTML/styles
+    el.addEventListener('paste', e => {
+      e.preventDefault();
+      const t = (e.clipboardData || window.clipboardData).getData('text/plain');
+      document.execCommand('insertText', false, t);
+    });
+  });
+  document.querySelectorAll('.btn-reset').forEach(btn => btn.addEventListener('click', () => {
+    const el = document.getElementById(btn.dataset.c);
+    if (!el) return;
+    if (el.innerText === el.dataset.orig) return;
+    if (!confirm('수정한 내용을 원래 프롬프트로 되돌릴까요?')) return;
+    el.innerText = el.dataset.orig;
+    localStorage.removeItem(PROMPT_KEY(el.id));
+  }));
   document.querySelectorAll('.btn-copy').forEach(btn => btn.addEventListener('click', async () => {
-    const txt = document.getElementById(btn.dataset.c).textContent;
+    const el = document.getElementById(btn.dataset.c);
+    const txt = el ? el.innerText : '';
     try {
       await navigator.clipboard.writeText(txt);
       btn.textContent = 'COPIED ✓';
