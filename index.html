@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>KRY STUDIO* — 복근사관학교 아키텍처·확장성 1:1 OT</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --shell: #d3d3d3;
+      --paper: #f6f6f4;
+      --white: #ffffff;
+      --ink: #0e0e0e;
+      --ink-2: #4b4b4b;
+      --ink-3: #848484;
+      --line: #141414;
+      --line-soft: rgba(14, 14, 14, 0.12);
+      --lime: #6bfe4f;
+      --lime-soft: rgba(107, 254, 79, 0.18);
+      --red: #e11d48;
+      --red-soft: #fff1f2;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --rail: 268px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--shell);
+      color: var(--ink);
+      line-height: 1.58;
+      -webkit-font-smoothing: antialiased;
+      cursor: crosshair;
+    }
+    ::selection { background: var(--lime); color: var(--ink); }
+    .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+
+    /* Shell */
+    .layout { display: flex; min-height: 100vh; }
+
+    /* Left Rail */
+    .rail {
+      width: var(--rail);
+      flex-shrink: 0;
+      background: var(--shell);
+      border-right: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 20px 16px 16px;
+      overflow-y: auto;
+      transition: margin-left .18s ease;
+    }
+    body.zen .rail { margin-left: calc(var(--rail) * -1); }
+
+    .brand { padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+    .brand-row { display: flex; justify-content: space-between; align-items: center; }
+    .logo { font-size: 12.5px; font-weight: 800; letter-spacing: 0.08em; display: inline-flex; align-items: center; gap: 6px; }
+    .logo-sq { width: 9px; height: 9px; background: var(--lime); border: 1px solid var(--line); }
+    .tag { font-size: 10px; font-weight: 700; padding: 2px 6px; border: 1px solid var(--line); background: var(--white); }
+    .brand-h { font-size: 16.5px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.25; margin-top: 10px; }
+    .brand-p { font-size: 11px; color: var(--ink-2); margin-top: 3px; }
+
+    .btn-s {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border: 1px solid var(--line);
+      background: var(--paper);
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .btn-s:hover { background: var(--lime); }
+    .btn-s.on { background: var(--ink); color: var(--lime); }
+
+    .nav { list-style: none; margin: 14px 0; display: flex; flex-direction: column; gap: 3px; }
+    .nav li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 8px 9px;
+      border: 1px solid transparent;
+      cursor: pointer;
+    }
+    .nav li:hover { background: rgba(255,255,255,0.5); }
+    .nav li.active { background: var(--white); border-color: var(--line); }
+    .nav-box {
+      width: 14px; height: 14px; margin-top: 2px;
+      border: 1px solid var(--line); background: var(--white);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 9.5px; font-weight: 800; flex-shrink: 0;
+    }
+    .nav li.done .nav-box { background: var(--lime); }
+    .nav-top { display: flex; justify-content: space-between; font-size: 9.5px; color: var(--ink-3); letter-spacing: 0.05em; }
+    .nav li.active .nav-top { color: var(--ink); font-weight: 700; }
+    .nav-name { font-size: 12.5px; font-weight: 600; color: var(--ink-2); margin-top: 2px; line-height: 1.25; }
+    .nav li.active .nav-name { color: var(--ink); font-weight: 700; }
+
+    .rail-foot {
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 11px;
+      color: var(--ink-2);
+    }
+    .rail-row { display: flex; justify-content: space-between; align-items: center; }
+
+    /* Main */
+    .main { flex: 1; min-width: 0; background: var(--paper); display: flex; flex-direction: column; }
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(246, 246, 244, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line);
+      padding: 11px 32px;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .top-l { display: flex; align-items: center; gap: 10px; }
+    .pill { font-size: 11px; font-weight: 700; padding: 3px 8px; border: 1px solid var(--line); background: var(--white); }
+    .pill.lime { background: var(--lime); }
+
+    .stage { max-width: 960px; width: 100%; margin: 0 auto; padding: 40px 36px 88px; }
+    .slide { display: none; animation: up .16s ease; }
+    .slide.active { display: block; }
+    @keyframes up { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Type */
+    .kicker { font-size: 11px; font-weight: 700; letter-spacing: 0.14em; color: var(--ink-2); text-transform: uppercase; }
+    h1 { font-size: clamp(28px, 3.6vw, 42px); font-weight: 800; letter-spacing: -0.04em; line-height: 1.16; margin-top: 8px; }
+    .sub { font-size: 16px; color: var(--ink-2); margin-top: 12px; max-width: 680px; }
+    .sec-h {
+      font-size: 13px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+      margin: 34px 0 14px; padding-bottom: 8px; border-bottom: 1px solid var(--line);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+
+    /* Statement Banner */
+    .statement {
+      margin-top: 24px;
+      background: var(--ink);
+      color: var(--white);
+      padding: 24px 28px;
+      border-left: 6px solid var(--lime);
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.5;
+    }
+    .statement em { font-style: normal; color: var(--lime); }
+
+    /* Grids */
+    .g2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .g4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 880px) {
+      .g2, .g3, .g4 { grid-template-columns: 1fr; }
+      .rail { position: fixed; z-index: 40; left: 0; top: 0; }
+      body:not(.m-open) .rail { margin-left: calc(var(--rail) * -1); }
+      .stage { padding: 24px 18px 80px; }
+      .topbar { padding: 10px 16px; }
+    }
+
+    /* Clean Cards */
+    .box { background: var(--white); border: 1px solid var(--line-soft); padding: 20px; }
+    .box.ink { border-color: var(--line); }
+    .box.focal { border: 1.5px solid var(--line); box-shadow: 5px 5px 0 var(--ink); }
+    .box.lime-tint { background: var(--lime-soft); border: 1.5px solid var(--line); }
+    .box.red-tint { background: var(--red-soft); border: 1px solid var(--red); }
+    .box-h { font-size: 15.5px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 8px; }
+    .box-p { font-size: 13.5px; color: var(--ink-2); }
+    .bullets { list-style: none; display: flex; flex-direction: column; gap: 8px; margin-top: 10px; font-size: 14px; }
+    .bullets li { display: flex; gap: 8px; align-items: flex-start; }
+    .bullets li::before { content: '→'; font-family: 'JetBrains Mono', monospace; font-weight: 700; color: var(--ink); }
+
+    /* Badges */
+    .bdg {
+      display: inline-block; font-size: 10px; font-weight: 800; letter-spacing: 0.06em;
+      padding: 2px 7px; border: 1px solid var(--line); text-transform: uppercase;
+    }
+    .bdg.red { background: var(--red); color: var(--white); border-color: var(--red); }
+    .bdg.lime { background: var(--lime); color: var(--ink); }
+    .bdg.dark { background: var(--ink); color: var(--white); }
+    .bdg.warn { background: var(--amber-soft); color: var(--amber); border-color: var(--amber); }
+
+    /* Audit Rows (Chapter 2) */
+    .audit-list { display: flex; flex-direction: column; gap: 16px; margin-top: 22px; }
+    .audit-row {
+      background: var(--white);
+      border: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: 72px 1fr;
+    }
+    .audit-num {
+      background: var(--ink);
+      color: var(--lime);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 800;
+      padding: 16px 8px;
+    }
+    .audit-body { padding: 18px 22px; }
+    .audit-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .audit-file { font-size: 12px; color: var(--ink-2); background: var(--paper); padding: 2px 7px; border: 1px solid var(--line-soft); }
+    .audit-title { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; margin-top: 6px; }
+    .audit-code {
+      margin-top: 10px;
+      background: #111;
+      color: #e5e5e5;
+      padding: 11px 14px;
+      font-size: 12px;
+      line-height: 1.5;
+      overflow-x: auto;
+      white-space: pre-wrap;
+    }
+    .audit-code .err { color: #fb7185; font-weight: 700; }
+    .audit-code .ok { color: var(--lime); font-weight: 700; }
+    .audit-fix {
+      margin-top: 10px;
+      padding: 8px 12px;
+      background: var(--lime-soft);
+      border-left: 3px solid var(--ink);
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    /* AS-IS -> TO-BE Architecture Diagram (Chapter 3) */
+    .arch-compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 18px;
+    }
+    @media (max-width: 820px) { .arch-compare { grid-template-columns: 1fr; } }
+    .arch-col { background: var(--white); border: 1px solid var(--line); padding: 20px; }
+    .arch-col.tobe { border-width: 2px; box-shadow: 5px 5px 0 var(--ink); }
+    .arch-head {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 12px; border-bottom: 1px solid var(--line-soft); margin-bottom: 14px;
+    }
+    .arch-price { font-size: 20px; font-weight: 800; letter-spacing: -0.03em; }
+    .arch-price.bad { color: var(--red); }
+    .arch-price.good { color: var(--ink); background: var(--lime); padding: 1px 8px; }
+    .flow-node {
+      border: 1px solid var(--line);
+      padding: 10px 12px;
+      background: var(--paper);
+      font-size: 13px;
+    }
+    .flow-node.danger { background: var(--red-soft); border-color: var(--red); }
+    .flow-node.good { background: var(--lime-soft); border-color: var(--line); }
+    .flow-node strong { display: block; font-size: 13.5px; }
+    .flow-node span { font-size: 12px; color: var(--ink-2); }
+    .flow-arrow {
+      text-align: center;
+      font-size: 11px;
+      color: var(--ink-3);
+      padding: 5px 0;
+      font-weight: 700;
+    }
+    .flow-split { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    /* 4-Card Decision Matrix */
+    .verdict {
+      background: var(--white);
+      border: 1px solid var(--line);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .verdict.move { border-top: 4px solid var(--lime); }
+    .verdict.fix { border-top: 4px solid var(--ink); }
+    .verdict.keep { border-top: 4px solid #888; }
+    .verdict.stop { border-top: 4px solid var(--red); background: #fffafb; }
+    .verdict-title { font-size: 15px; font-weight: 800; letter-spacing: -0.02em; }
+    .verdict-why { font-size: 12.5px; color: var(--ink-2); line-height: 1.5; }
+    .verdict-cost { font-size: 11.5px; font-weight: 700; padding-top: 8px; border-top: 1px solid var(--line-soft); }
+
+    /* Interactive VPS Crossover Chart */
+    .chart-card {
+      margin-top: 18px;
+      background: var(--white);
+      border: 1.5px solid var(--line);
+      box-shadow: 5px 5px 0 var(--ink);
+      padding: 22px;
+    }
+    .chart-head {
+      display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px;
+      margin-bottom: 14px;
+    }
+    .chart-legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 11.5px; font-weight: 700; margin-top: 6px; }
+    .leg-item { display: inline-flex; align-items: center; gap: 6px; }
+    .leg-sw { width: 14px; height: 4px; display: inline-block; }
+    .chart-svg-wrap { width: 100%; overflow-x: auto; background: var(--paper); border: 1px solid var(--line-soft); padding: 10px 8px 4px; }
+    .chart-svg-wrap svg { width: 100%; height: auto; display: block; }
+    .vps-triggers {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
+      margin-top: 14px;
+    }
+    @media (max-width: 720px) { .vps-triggers { grid-template-columns: 1fr; } }
+    .trig {
+      border: 1px solid var(--line);
+      background: var(--paper);
+      padding: 10px 12px;
+      font-size: 12.5px;
+    }
+    .trig.hot { background: var(--lime-soft); }
+    .trig b { display: block; font-size: 13px; margin-bottom: 2px; }
+
+    /* Live Cost Bar Simulator */
+    .sim {
+      margin-top: 18px;
+      background: var(--white);
+      border: 1.5px solid var(--line);
+      padding: 22px;
+    }
+    .sim-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+    .sim-save {
+      background: var(--lime);
+      border: 1px solid var(--line);
+      padding: 4px 10px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .sim-sliders { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; padding-bottom: 18px; border-bottom: 1px solid var(--line-soft); }
+    @media (max-width: 720px) { .sim-sliders { grid-template-columns: 1fr; } }
+    .sl label { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; margin-bottom: 6px; }
+    .sl input[type="range"] { width: 100%; accent-color: var(--ink); cursor: pointer; }
+    .sl-sub { font-size: 11px; color: var(--ink-3); margin-top: 2px; }
+
+    .bars { margin-top: 18px; display: flex; flex-direction: column; gap: 14px; }
+    .bar-row-top { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; margin-bottom: 5px; }
+    .bar-track { height: 28px; background: var(--paper); border: 1px solid var(--line); position: relative; overflow: hidden; }
+    .bar-fill { height: 100%; transition: width .2s ease; display: flex; align-items: center; padding-left: 10px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+    .bar-fill.asis { background: var(--red); color: var(--white); }
+    .bar-fill.tobe { background: var(--lime); color: var(--ink); }
+    .sim-foot { margin-top: 12px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 12px; color: var(--ink-2); }
+
+    /* Sub-Tabs (Details & Prompts) */
+    .tabs { display: flex; gap: 6px; margin-top: 18px; flex-wrap: wrap; }
+    .tab-btn {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px; font-weight: 700;
+      padding: 7px 14px;
+      border: 1px solid var(--line);
+      background: var(--white);
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--ink); color: var(--lime); }
+    .tab-panel { display: none; margin-top: 12px; }
+    .tab-panel.active { display: block; }
+
+    /* Table */
+    .tbl { width: 100%; border-collapse: collapse; background: var(--white); border: 1px solid var(--line); font-size: 13.5px; }
+    .tbl th, .tbl td { text-align: left; padding: 11px 13px; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
+    .tbl th { background: var(--paper); font-size: 11px; font-weight: 800; letter-spacing: 0.05em; border-bottom: 1px solid var(--line); }
+    .tbl tr.hl td { background: var(--lime-soft); }
+
+    /* Checklist */
+    .checks { list-style: none; display: flex; flex-direction: column; gap: 7px; }
+    .checks li {
+      display: flex; gap: 10px; align-items: flex-start;
+      padding: 10px 14px; background: var(--white); border: 1px solid var(--line-soft);
+      font-size: 13.5px; cursor: pointer;
+    }
+    .checks li.on { background: var(--lime-soft); border-color: var(--line); }
+    .chk-sq {
+      width: 16px; height: 16px; margin-top: 2px; border: 1px solid var(--line); background: var(--white);
+      display: inline-flex; align-items: center; justify-content: center; font-size: 10.5px; font-weight: 800; flex-shrink: 0;
+    }
+    .checks li.on .chk-sq { background: var(--lime); }
+
+    /* Prompt Box */
+    .p-box { background: var(--white); border: 1.5px solid var(--line); }
+    .p-head {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 16px; background: var(--paper); border-bottom: 1px solid var(--line);
+    }
+    .p-body { padding: 18px; font-size: 14px; line-height: 1.7; white-space: pre-wrap; }
+    .btn-copy {
+      font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 800;
+      padding: 6px 12px; border: 1px solid var(--line); background: var(--lime); cursor: pointer;
+    }
+    .btn-copy:hover { background: var(--ink); color: var(--lime); }
+
+    /* Instructor Note */
+    .note {
+      margin-top: 22px;
+      padding: 12px 16px;
+      border: 1px dashed var(--line);
+      background: #eaeae6;
+      font-size: 13px;
+    }
+    .note b { background: var(--ink); color: var(--white); font-size: 10px; padding: 2px 6px; margin-right: 6px; }
+    body.student .note { display: none; }
+
+    /* Footer */
+    .foot {
+      margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--line);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .btn-nav {
+      font-family: inherit; font-size: 13.5px; font-weight: 700;
+      padding: 10px 18px; border: 1px solid var(--line); background: var(--white); cursor: pointer;
+    }
+    .btn-nav:hover { background: var(--lime); }
+    .btn-nav.next { background: var(--ink); color: var(--lime); }
+    .btn-nav.next:hover { background: var(--lime); color: var(--ink); }
+    .btn-nav:disabled { opacity: 0.3; cursor: not-allowed; }
+  </style>
+</head>
+<body class="student">
+<div class="layout">
+  <!-- RAIL -->
+  <aside class="rail">
+    <div>
+      <div class="brand">
+        <div class="brand-row">
+          <span class="logo"><span class="logo-sq"></span>KRY STUDIO*</span>
+          <span class="tag mono">OT DECK</span>
+        </div>
+        <div class="brand-h">복근사관학교 앱<br/>아키텍처·확장성 OT</div>
+        <div class="brand-p mono">120 MIN · 1:1 WORKSHOP</div>
+      </div>
+
+      <ul class="nav" id="nav">
+        <li class="active" data-i="0">
+          <span class="nav-box"></span>
+          <div style="flex:1"><div class="nav-top mono"><span>01</span><span>0–15m</span></div><div class="nav-name">오프닝 & 현재 진단</div></div>
+        </li>
+        <li data-i="1">
+          <span class="nav-box"></span>
+          <div style="flex:1"><div class="nav-top mono"><span>02</span><span>15–45m</span></div><div class="nav-name">지금 터지는 3곳 (실제 코드)</div></div>
+        </li>
+        <li data-i="2">
+          <span class="nav-box"></span>
+          <div style="flex:1"><div class="nav-top mono"><span>03 ★</span><span>45–75m</span></div><div class="nav-name">탈 Supabase · CF(D1)+B2 → VPS</div></div>
+        </li>
+        <li data-i="3">
+          <span class="nav-box"></span>
+          <div style="flex:1"><div class="nav-top mono"><span>04</span><span>75–100m</span></div><div class="nav-name">시니어식 AI 심문·검증</div></div>
+        </li>
+        <li data-i="4">
+          <span class="nav-box"></span>
+          <div style="flex:1"><div class="nav-top mono"><span>05</span><span>100–120m</span></div><div class="nav-name">꿀팁 · 지금 세팅하면 좋은 것</div></div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="rail-foot">
+      <div class="rail-row">
+        <span class="mono">강사 메모</span>
+        <button class="btn-s on" id="stuBtn">OFF</button>
+      </div>
+      <div class="rail-row">
+        <span class="mono">단축키</span>
+        <span class="mono">← / → · Z</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <header class="topbar">
+      <div class="top-l">
+        <button class="btn-s" id="zenBtn">☰</button>
+        <span class="pill lime mono" id="tBadge">01 · 0–15m</span>
+        <span class="mono" style="font-size:12px;color:var(--ink-2)" id="tName">오프닝 & 현재 진단</span>
+      </div>
+      <span class="pill mono">abs-academy-app · 2027-02-22 LAUNCH</span>
+    </header>
+
+    <div class="stage">
+
+      <!-- ==================== 01. OPENING ==================== -->
+      <section class="slide active" data-b="01 · 0–15m" data-n="오프닝 & 현재 진단">
+        <div class="kicker mono">01 · OPENING & DIAGNOSIS</div>
+        <h1>AI가 짜준 아키텍처,<br/>왜 계속 의심이 들까?</h1>
+        <p class="sub">
+          코드를 다 외울 필요는 없습니다. <strong>AI가 놓치는 '비용·확장성·운영' 3가지만 숫자로 검산하는 프레임</strong>을 잡으면 확신이 생깁니다.
+        </p>
+
+        <div class="statement">
+          AI는 <em>"지금 당장 제일 빨리 돌아가는 길"</em>은 기가 막히게 짜주지만,<br/>
+          <em>"유저가 10배 늘었을 때 월 청구서가 얼마 나오는지"</em>는 먼저 계산하지 않습니다.
+        </div>
+
+        <div class="sec-h mono"><span>현재 프로젝트 진단 (abs-academy-app)</span><span>Expo · Next.js 16 · Supabase · Bunny</span></div>
+        <div class="g2">
+          <div class="box ink">
+            <span class="bdg dark mono">ALREADY STRONG</span>
+            <div class="box-h" style="margin-top:10px">기초 엔지니어링 규율은 이미 최상위권</div>
+            <ul class="bullets">
+              <li>전 테이블 RLS + 권한 자동 테스트(<span class="mono">rls.test.mjs</span>)</li>
+              <li>서버 오전 7시 기준(<span class="mono">cert_date</span>) & 동시성 잠금</li>
+              <li>Playwright E2E · gitleaks 훅 · Orca 병렬 세팅</li>
+            </ul>
+          </div>
+          <div class="box focal">
+            <span class="bdg lime mono">TODAY'S GOAL</span>
+            <div class="box-h" style="margin-top:10px">오늘 2시간으로 해결할 3가지</div>
+            <ul class="bullets">
+              <li>실제 코드에서 <strong>트래픽·비용 폭탄 3곳</strong> 바로 확인</li>
+              <li><strong>Backblaze B2 + Cloudflare → VPS</strong> 비용 최강 이관 기준</li>
+              <li>앞으로 혼자서도 <strong>AI를 심문·검증하는 실전 루틴</strong></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="note">
+          <b>강사 메모</b> 시작 10분: 복근사관학교에서의 본인 역할(외주/동업)과 2/22 오픈 전 제일 찝찝한 지점 1~2가지를 먼저 듣고 02 챕터로 바로 넘어갑니다.
+        </div>
+      </section>
+
+      <!-- ==================== 02. LIVE AUDIT ==================== -->
+      <section class="slide" data-b="02 · 15–45m" data-n="지금 터지는 3곳 (실제 코드)">
+        <div class="kicker mono">02 · LIVE CODE AUDIT</div>
+        <h1>지금 코드에서 바로 잡은<br/>비용·장애 폭탄 3곳</h1>
+        <p class="sub">
+          잘 짜여진 코드 안에 AI가 빠른 구현(<span class="mono">shortcut</span>)을 택하며 남긴 실제 리스크 3가지입니다.
+        </p>
+
+        <div class="audit-list">
+          <div class="audit-row">
+            <div class="audit-num mono">01</div>
+            <div class="audit-body">
+              <div class="audit-top">
+                <span class="audit-file mono">supabase/migrations/20261227000001_post_videos.sql</span>
+                <span class="bdg red mono">EGRESS 비용 폭탄</span>
+              </div>
+              <div class="audit-title">30MB 운동 인증 영상을 Supabase Storage에 직접 저장·재생</div>
+              <pre class="audit-code">-- shortcut: 버킷 단위 제한이라 사진 파일도 50MB까지 허용됨
+update storage.buckets
+set file_size_limit = <span class="err">52428800</span>, -- 50MB (Supabase Pro 기본 Egress는 월 250GB)
+    allowed_mime_types = array['image/jpeg', 'image/png', 'image/webp', <span class="err">'video/mp4'</span>]
+where id = 'post-images';</pre>
+              <div class="audit-fix">→ 해법: 인증 사진·영상은 Backblaze B2($0.006/GB) + Cloudflare 앞단(Egress $0)으로 분리 이전</div>
+            </div>
+          </div>
+
+          <div class="audit-row">
+            <div class="audit-num mono">02</div>
+            <div class="audit-body">
+              <div class="audit-top">
+                <span class="audit-file mono">admin/next.config.ts · admin/app/export/[kind]/route.ts</span>
+                <span class="bdg red mono">웹 서버 대용량 병목 · OOM</span>
+              </div>
+              <div class="audit-title">공지 사진(8MB) 서버 경유 업로드 & 눈바디 사진 메모리 즉석 ZIP</div>
+              <pre class="audit-code">// 웹 서버가 대용량 파일 업/다운로드를 직접 떠안는 구조
+bodySizeLimit: <span class="err">"8mb"</span>          // 공지 사진 3장을 서버 액션으로 통과
+export const maxDuration = <span class="err">300</span>; // 한 조 전체 눈바디 사진을 서버 메모리에서 즉석 ZIP</pre>
+              <div class="audit-fix">→ 해법: 업로드는 브라우저 → Backblaze B2 직접 업로드 / 대용량 ZIP은 백그라운드 워커(VPS)로 분리</div>
+            </div>
+          </div>
+
+          <div class="audit-row">
+            <div class="audit-num mono">03</div>
+            <div class="audit-body">
+              <div class="audit-top">
+                <span class="audit-file mono">admin/lib/bunny.ts · admin/next.config.ts</span>
+                <span class="bdg warn mono">보안 · 스토어 심사 리스크</span>
+              </div>
+              <div class="audit-title">영상 토큰 인증 미적용 · 보안 헤더 부재 · Apple 로그인 미구현</div>
+              <pre class="audit-code">// admin/next.config.ts — X-Robots-Tag만 있고 CSP · X-Frame-Options 없음
+// docs/출시전-점검.md — Bunny 토큰 인증 미적용 / 카카오만 있어 iOS 4.8 리젝 위험</pre>
+              <div class="audit-fix">→ 해법: Cloudflare Worker 서명 URL / Bunny 토큰 ON + 보안 헤더 + Apple 로그인 구현</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="note">
+          <b>강사 메모</b> PRD에는 "영상은 Bunny Stream / 동시 500명"으로 적어뒀는데, 12/27 운동 영상 추가 때 AI가 편의상 Supabase Storage로 넣었다는 포인트를 짚어주면 학생이 바로 납득합니다.
+        </div>
+      </section>
+
+      <!-- ==================== 03. MIGRATION & VPS TIMING (HERO) ==================== -->
+      <section class="slide" data-b="03 · 45–75m" data-n="탈 Supabase · CF(D1)+B2 → VPS">
+        <div class="kicker mono">03 · ZERO-SUPABASE STACK · CF(D1) + B2 → VPS</div>
+        <h1>비싼 PaaS 없이도 됩니다.<br/>CF(Workers+D1) + B2($6~12) → 커지면 VPS.</h1>
+        <p class="sub">
+          DB까지 <b>Cloudflare D1(Workers Paid $5/월에 포함 · 250억 읽기 · 30일 자동 백업)</b>으로 올리고 파일은 <b>Backblaze B2(Egress $0)</b>로 빼면
+          <b>월 $6~12</b>로 5,000명까지도 버팁니다. D1/워커 한계가 올 때 <b>VPS</b>로 넘어가면 끝.
+        </p>
+
+        <!-- AS-IS vs TO-BE VISUAL DIAGRAM -->
+        <div class="arch-compare">
+          <div class="arch-col">
+            <div class="arch-head">
+              <div>
+                <span class="bdg red mono">AS-IS · PaaS 종량제</span>
+                <div style="font-size:13px;color:var(--ink-2);margin-top:4px">Supabase + Vercel + Bunny</div>
+              </div>
+              <div class="arch-price bad mono" id="dAsis">$113/월</div>
+            </div>
+            <div class="flow-node"><strong>관리자 웹 (Vercel Pro $20)</strong><span>4.5MB 업로드 제한 · ZIP OOM</span></div>
+            <div class="flow-arrow mono">▼ DB + 사진 + 30MB 영상 전부 Supabase</div>
+            <div class="flow-node danger">
+              <strong>Supabase Pro ($25 + Egress 폭탄)</strong>
+              <span>250GB 초과 시 <b>$0.09/GB</b> · 유저 늘수록 폭증</span>
+            </div>
+            <div class="flow-arrow mono">+ 별도 영상 과금</div>
+            <div class="flow-node"><strong>Bunny Stream (~$10/월)</strong><span>강의 영상 (토큰 인증 미적용)</span></div>
+          </div>
+
+          <div class="arch-col tobe">
+            <div class="arch-head">
+              <div>
+                <span class="bdg lime mono">TO-BE · 탈 Supabase (CF + B2 → VPS)</span>
+                <div style="font-size:13px;color:var(--ink-2);margin-top:4px">DB·서버·파일 전부 초저가 구성</div>
+              </div>
+              <div class="arch-price good mono" id="dTobe">$6/월</div>
+            </div>
+            <div class="flow-node good"><strong>Cloudflare Workers & Pages ($5/월 통합)</strong><span>API · 관리자 웹 · Auth(Better Auth) · B2 서명 URL 검증</span></div>
+            <div class="flow-arrow mono">▼ DB는 D1($5 포함) · 파일은 B2(Egress $0)</div>
+            <div class="flow-split">
+              <div class="flow-node good"><strong>Cloudflare D1 ($5 포함)</strong><span>월 <b>250억 읽기 · 5천만 쓰기</b><br/>5GB 포함 · 30일 자동 백업</span></div>
+              <div class="flow-node good"><strong>Backblaze B2 ($0.006/GB)</strong><span>인증 사진 + 30MB 영상<br/>1TB 월 $6 · <b>Egress $0</b></span></div>
+            </div>
+            <div class="flow-arrow mono">▼ D1 10GB / 무거운 ZIP·크론 / 대용량 쓰기 시</div>
+            <div class="flow-node"><strong>Step 2 · VPS 1대 ($15~25 고정)</strong><span>Postgres/SQLite + 상시 워커 + B2 자동 백업</span></div>
+          </div>
+        </div>
+
+        <!-- ★ VPS CROSSOVER VISUAL CHART ★ -->
+        <div class="chart-card">
+          <div class="chart-head">
+            <div>
+              <span class="bdg lime mono">DB & VPS COST CHART</span>
+              <div style="font-size:16.5px;font-weight:800;margin-top:6px">PaaS vs Cloudflare(D1)+B2 vs VPS — 언제 VPS로 옮길까?</div>
+              <div class="chart-legend mono">
+                <span class="leg-item"><span class="leg-sw" style="background:#e11d48"></span>AS-IS: Supabase+Vercel+Bunny</span>
+                <span class="leg-item"><span class="leg-sw" style="background:#141414"></span>Step 1: Cloudflare(Workers+D1) + B2</span>
+                <span class="leg-item"><span class="leg-sw" style="background:#4ade80;border:1px solid #141414"></span>Step 2: VPS + B2 + CF (대규모 고정비)</span>
+              </div>
+            </div>
+            <span class="sim-save mono" id="chartBadge">500명 기준 · 연 $1,284 절감</span>
+          </div>
+
+          <div class="chart-svg-wrap">
+            <svg id="vpsChart" viewBox="0 0 760 272" xmlns="http://www.w3.org/2000/svg">
+              <!-- Zone shading -->
+              <rect x="64" y="20" width="371" height="205" fill="rgba(107,254,79,0.12)"/>
+              <rect x="435" y="20" width="299" height="205" fill="rgba(225,29,72,0.05)"/>
+
+              <!-- Zone labels -->
+              <text x="249" y="35" text-anchor="middle" font-family="JetBrains Mono" font-size="10" font-weight="800" fill="#0e0e0e">★ ZONE 1 · Step 1 (0 ~ 2,000명)</text>
+              <text x="249" y="48" text-anchor="middle" font-family="Pretendard" font-size="10" font-weight="700" fill="#0e0e0e">Cloudflare(Workers+D1) + Backblaze B2 → 월 $5~12 고정급</text>
+
+              <text x="584" y="35" text-anchor="middle" font-family="JetBrains Mono" font-size="10" font-weight="800" fill="#e11d48">★ ZONE 2 · VPS 전환 타이밍 (2,000명+ / 무거운 워커)</text>
+              <text x="584" y="48" text-anchor="middle" font-family="Pretendard" font-size="10" font-weight="700" fill="#e11d48">D1 10GB·30초 제한·상시 워커(ZIP/크론) 필요 시 VPS($15~35)</text>
+
+              <!-- Horizontal grid lines ($0..$400) -->
+              <g stroke="rgba(14,14,14,0.12)" stroke-width="1" stroke-dasharray="3,3">
+                <line x1="64" y1="225" x2="734" y2="225" stroke="#141414" stroke-dasharray="none"/>
+                <line x1="64" y1="184" x2="734" y2="184"/>
+                <line x1="64" y1="143" x2="734" y2="143"/>
+                <line x1="64" y1="102" x2="734" y2="102"/>
+                <line x1="64" y1="61" x2="734" y2="61"/>
+              </g>
+              <g font-family="JetBrains Mono" font-size="10" fill="#666" text-anchor="end">
+                <text x="56" y="228">$0</text>
+                <text x="56" y="187">$100</text>
+                <text x="56" y="146">$200</text>
+                <text x="56" y="105">$300</text>
+                <text x="56" y="64">$400</text>
+              </g>
+
+              <!-- X axis labels -->
+              <g font-family="JetBrains Mono" font-size="10" fill="#444" text-anchor="middle">
+                <text x="80" y="246">100명</text>
+                <text x="209" y="246">300명</text>
+                <text x="316" y="246" font-weight="800">500명(현재)</text>
+                <text x="435" y="246" font-weight="800" fill="#e11d48">2,000명(VPS)</text>
+                <text x="580" y="246">3,500명</text>
+                <text x="720" y="246">5,000명</text>
+              </g>
+
+              <!-- AS-IS PaaS Curve (Red dashed: shooting up to $475+) -->
+              <path d="M 80 212 L 209 200 L 316 178 L 435 122 L 580 74 L 720 30"
+                    fill="none" stroke="#e11d48" stroke-width="3" stroke-dasharray="6,4"/>
+              <text x="716" y="24" text-anchor="end" font-family="JetBrains Mono" font-size="10.5" font-weight="800" fill="#e11d48">AS-IS $475+/월</text>
+
+              <!-- Step 1 Curve (Dark solid: CF D1 + B2: $5 -> $12 -> hits cap/limits) -->
+              <path d="M 80 224 L 209 223 L 316 222 L 435 219"
+                    fill="none" stroke="#141414" stroke-width="3"/>
+              <text x="340" y="213" text-anchor="middle" font-family="JetBrains Mono" font-size="10" font-weight="800" fill="#141414">CF(D1)+B2: $5~12/월</text>
+
+              <!-- Step 2 Curve (Lime bold: VPS + B2 + CF from 2,000+) -->
+              <path d="M 435 216 L 580 212 L 720 207"
+                    fill="none" stroke="#141414" stroke-width="5.5"/>
+              <path d="M 435 216 L 580 212 L 720 207"
+                    fill="none" stroke="#6bfe4f" stroke-width="3.2"/>
+              <text x="716" y="198" text-anchor="end" font-family="JetBrains Mono" font-size="10.5" font-weight="800" fill="#0e0e0e">VPS+B2+CF ~$35~45/월</text>
+
+              <!-- VPS Crossover vertical line at 2,000 users -->
+              <line x1="435" y1="56" x2="435" y2="225" stroke="#e11d48" stroke-width="1.3" stroke-dasharray="3,3"/>
+              <circle cx="435" cy="219" r="4.5" fill="#141414"/>
+              <circle cx="435" cy="216" r="5" fill="#6bfe4f" stroke="#141414" stroke-width="1.5"/>
+
+              <!-- Dynamic Live User Marker -->
+              <line id="mkLine" x1="316" y1="56" x2="316" y2="225" stroke="#0e0e0e" stroke-width="2"/>
+              <circle id="mkPaaS" cx="316" cy="178" r="6" fill="#e11d48" stroke="#fff" stroke-width="2"/>
+              <circle id="mkOpt" cx="316" cy="222" r="6" fill="#6bfe4f" stroke="#0e0e0e" stroke-width="2"/>
+              <rect id="mkTagBg" x="260" y="56" width="112" height="20" fill="#0e0e0e"/>
+              <text id="mkTag" x="316" y="70" text-anchor="middle" font-family="JetBrains Mono" font-size="10.5" font-weight="700" fill="#6bfe4f">500명 · Step 1</text>
+            </svg>
+          </div>
+
+          <div class="vps-triggers">
+            <div class="trig hot">
+              <b class="mono">① Step 1 · CF(D1+Workers) + B2</b>
+              <b>월 $5~12</b>로 끝! D1 무료 500만 읽기/일 · 유료($5) <b>250억 읽기 + 5천만 쓰기 + 30일 자동 백업</b>.
+            </div>
+            <div class="trig">
+              <b class="mono">② Postgres 유지 대안: Neon</b>
+              SQLite(D1) 전환이 싫고 Postgres 그대로 쓰고 싶으면 <b>Neon Postgres($0 기본료, 활성 시간만 과금 → 월 $0~10, Egress 500GB 무료)</b>.
+            </div>
+            <div class="trig">
+              <b class="mono">③ Step 2 · 언제 VPS로 넘기나?</b>
+              ① D1 <b>10GB 용량/30초 쿼리</b> 한계 근접 ② <b>ZIP·대량 푸시 상시 워커</b> 필요 ③ <b>2,000명+ 동시 쓰기</b> 커질 때 → VPS($15~25 고정).
+            </div>
+          </div>
+        </div>
+
+        <!-- 4-CARD DB & STACK VERDICT BOARD -->
+        <div class="sec-h mono"><span>저렴한 DB · 스토리지 공식 단가 비교 (2026 기준)</span><span>NO SUPABASE</span></div>
+        <div class="g4">
+          <div class="verdict move">
+            <div>
+              <span class="bdg lime mono">DB 1순위 · 최저가</span>
+              <div class="verdict-title" style="margin-top:8px">Cloudflare D1<br/>(SQLite)</div>
+              <div class="verdict-why" style="margin-top:6px">Workers Paid $5에 <b>250억 읽기·5천만 쓰기·5GB·30일 백업</b> 포함. 인덱스만 잘 잡으면 5천명도 $5.</div>
+            </div>
+            <div class="verdict-cost mono">$0 (무료) ~ $5/월</div>
+          </div>
+
+          <div class="verdict move">
+            <div>
+              <span class="bdg dark mono">DB 대안 · Postgres</span>
+              <div class="verdict-title" style="margin-top:8px">Neon Postgres<br/>(기본료 $0)</div>
+              <div class="verdict-why" style="margin-top:6px">Postgres 82개 마이그레이션 그대로 쓰고 싶을 때. Scale-to-Zero로 쓴 시간만 과금 + <b>Egress 500GB 무료</b>.</div>
+            </div>
+            <div class="verdict-cost mono">$0 ~ $10/월 (종량)</div>
+          </div>
+
+          <div class="verdict move">
+            <div>
+              <span class="bdg lime mono">저장소 · 최강</span>
+              <div class="verdict-title" style="margin-top:8px">Backblaze B2<br/>+ Cloudflare</div>
+              <div class="verdict-why" style="margin-top:6px">인증 사진·30MB 영상 전부 저장. CF 앞단(Bandwidth Alliance) 붙이면 <b>Egress $0</b>.</div>
+            </div>
+            <div class="verdict-cost mono">$0.006/GB (1TB = $6)</div>
+          </div>
+
+          <div class="verdict fix">
+            <div>
+              <span class="bdg mono">성장기 · 상시 워커</span>
+              <div class="verdict-title" style="margin-top:8px">VPS 1대<br/>(Linode/Hetzner)</div>
+              <div class="verdict-why" style="margin-top:6px">D1 10GB·30초 제한 넘거나 ZIP·크론 워커 커질 때 이전. Postgres + API + 워커 올인원 고정비.</div>
+            </div>
+            <div class="verdict-cost mono">$12~25/월 고정</div>
+          </div>
+        </div>
+
+        <!-- INTERACTIVE COST BAR SIMULATOR -->
+        <div class="sim">
+          <div class="sim-top">
+            <div>
+              <strong style="font-size:15.5px">실시간 월 비용 시뮬레이터 (Supabase 제거 시 얼마나 아끼나?)</strong>
+            </div>
+            <span class="sim-save mono" id="simSave">월 $108 절감 (-95%)</span>
+          </div>
+
+          <div class="sim-sliders">
+            <div class="sl">
+              <label><span>활성 유저 수 (기수 누적)</span><span class="mono" id="vUsr">500명</span></label>
+              <input type="range" id="rUsr" min="100" max="5000" step="100" value="500" />
+              <div class="sl-sub">~2,000명 = CF(D1)+B2 / 2,000명+ = VPS</div>
+            </div>
+            <div class="sl">
+              <label><span>영상 평균 용량</span><span class="mono" id="vSz">30 MB</span></label>
+              <input type="range" id="rSz" min="10" max="50" step="5" value="30" />
+              <div class="sl-sub">480p 7분 ≈ 30MB</div>
+            </div>
+            <div class="sl">
+              <label><span>영상당 피드 재생</span><span class="mono" id="vVw">10회</span></label>
+              <input type="range" id="rVw" min="2" max="25" step="1" value="10" />
+              <div class="sl-sub">조원 10명 + 코치 검수</div>
+            </div>
+          </div>
+
+          <div class="bars">
+            <div>
+              <div class="bar-row-top">
+                <span>AS-IS · 현재 PaaS (Supabase Pro + Vercel Pro + Bunny)</span>
+                <span class="mono" style="color:var(--red)" id="bAsisLbl">$113.5 / 월</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill asis mono" id="bAsis" style="width:65%">Supabase 초과 +$58.5</div></div>
+            </div>
+            <div>
+              <div class="bar-row-top">
+                <span id="tobeTitle">TO-BE · STEP 1 (Cloudflare Workers+D1 + Backblaze B2)</span>
+                <span class="mono" id="bTobeLbl">$5.5 / 월</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill tobe mono" id="bTobe" style="width:12%">CF(D1+Workers) $5 + B2 $0.5 (Egress $0)</div></div>
+            </div>
+          </div>
+          <div class="sim-foot mono">
+            <span id="simStat">일일 영상 100개 · 월 전송량(Egress): 900 GB · 월 저장: 90 GB</span>
+            <span id="simAdvice">권장: Step 1 (CF D1 + B2로 월 $6 컷!)</span>
+          </div>
+        </div>
+
+        <!-- DETAILS TABS: D1 CAVEATS & SECURITY -->
+        <div class="tabs">
+          <button class="tab-btn active" data-t="t-stage">D1 vs Neon vs VPS 선택 기준 (주의사항)</button>
+          <button class="tab-btn" data-t="t-sec">2/22 출시 전 필수 보안 5종</button>
+        </div>
+
+        <div class="tab-panel active" id="t-stage">
+          <table class="tbl">
+            <thead>
+              <tr><th>DB 선택</th><th>월 비용 (500~2천명)</th><th>장점</th><th>꼭 챙길 주의점</th></tr>
+            </thead>
+            <tbody>
+              <tr class="hl"><td class="mono"><b>Cloudflare D1</b></td><td class="mono"><b>$0 ~ $5</b></td><td>Workers·Pages 한 집 · 250억 읽기 · 30일 백업</td><td>SQLite라 RLS 없음 → <b>Worker API에서 권한 체크 + 인덱스 필수</b> (DB당 최대 10GB)</td></tr>
+              <tr><td class="mono"><b>Neon Postgres</b></td><td class="mono"><b>$0 ~ $10</b></td><td><b>Postgres 100% 호환</b> (82개 마이그레이션 재사용) · Egress 500GB 무료</td><td>Auth는 별도(Better Auth/Clerk) 필요 · 트래픽 폭증 시 Compute 종량제</td></tr>
+              <tr><td class="mono"><b>VPS (Postgres)</b></td><td class="mono"><b>$12 ~ $25 고정</b></td><td>DB·ZIP 워커·크론 올인원 · 용량/시간 제한 없음</td><td><b>매일 B2 자동 백업(`pg_dump`) + Docker 워치독 + CF Tunnel</b> 1회 세팅</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="tab-panel" id="t-sec">
+          <ul class="checks" id="secList">
+            <li><span class="chk-sq"></span><div><b>Apple 로그인 구현 (앱스토어 4.8 필수)</b> — 카카오만 있으면 iOS 심사 즉시 리젝.</div></li>
+            <li><span class="chk-sq"></span><div><b>프라이빗 파일 접근 제어</b> — B2 파일은 Cloudflare Worker에서 권한 검증 후 서명 URL 발급.</div></li>
+            <li><span class="chk-sq"></span><div><b>API 권한 체크 & 이메일 임의 가입 차단</b> — D1/Neon 사용 시 모든 API 라우트에서 역할·조 권한 서버 검증.</div></li>
+            <li><span class="chk-sq"></span><div><b>관리자 웹 보안 헤더</b> — <span class="mono">X-Frame-Options</span>, <span class="mono">Referrer-Policy</span>, 기본 CSP 추가.</div></li>
+            <li><span class="chk-sq"></span><div><b>운영 환경 분리</b> — 개발용 <span class="mono">abs-*</span> 테스트 계정·999기 제거 + 카카오 Secret 재발급 + 구버전 앱 호환 2단계 마이그레이션.</div></li>
+          </ul>
+        </div>
+
+        <div class="note">
+          <b>강사 메모</b> "Supabase($25+초과금)랑 Vercel($20)을 꼭 쓸 필요가 있냐?" → Cloudflare D1($5 포함) + B2($0.006/GB)로 가면 월 $6~12로 끝나고, Postgres 문법 그대로 옮기고 싶으면 Neon($0~10)이나 VPS($12~20)도 있다는 걸 숫자로 딱 비교해주세요.
+        </div>
+      </section>
+
+      <!-- ==================== 04. AI WORKFLOW ==================== -->
+      <section class="slide" data-b="04 · 75–100m" data-n="시니어식 AI 심문·검증">
+        <div class="kicker mono">04 · SENIOR AI VERIFICATION WORKFLOW</div>
+        <h1>"AI한테 물어보는 법"만 바꿔도<br/>아키텍처 불안이 사라집니다</h1>
+        <p class="sub">
+          AI는 기본적으로 사용자 말에 동의합니다(아첨 편향). <strong>규모 + 단가 계산 + 반론 강제</strong> 3가지를 넣어야 시니어 답이 나옵니다.
+        </p>
+
+        <div class="g2" style="margin-top:20px">
+          <div class="box red-tint">
+            <span class="bdg red mono">BAD PROMPT</span>
+            <div class="box-h" style="margin-top:8px">"Supabase Storage에 영상 올려도 돼?"</div>
+            <p class="box-p">→ 99% "네, 가능합니다!"로 답함. <b>규모·비용·반론 조건이 없어서.</b></p>
+          </div>
+          <div class="box lime-tint">
+            <span class="bdg lime mono">SENIOR PROMPT</span>
+            <div class="box-h" style="margin-top:8px">규모 못 박기 + 단가 표 계산 + 반론 강제</div>
+            <p class="box-p">→ <b>"지금 구조를 쓰면 안 되는 이유부터 써줘"</b>라고 해야 진짜 리스크가 나옴.</p>
+          </div>
+        </div>
+
+        <div class="sec-h mono"><span>Orca 3창 병렬 검증 루틴 (이미 쓰시는 툴 그대로)</span><span>MULTI-AGENT</span></div>
+        <div class="g3">
+          <div class="box ink">
+            <span class="bdg dark mono">ORCA 창 1</span>
+            <div class="box-h" style="margin-top:8px">구현 (Claude Code)</div>
+            <p class="box-p">기능 구현 · 마이그레이션 · 테스트 작성에 집중.</p>
+          </div>
+          <div class="box focal">
+            <span class="bdg lime mono">ORCA 창 2</span>
+            <div class="box-h" style="margin-top:8px">적대적 리뷰어 (분리 세션)</div>
+            <p class="box-p">칭찬 금지. "유저 10배 시 비용 폭탄·OOM·보안 구멍 3개만 찾아라."</p>
+          </div>
+          <div class="box ink">
+            <span class="bdg mono">ORCA 창 3</span>
+            <div class="box-h" style="margin-top:8px">공식 단가·리밋 팩트체크</div>
+            <p class="box-p">AI 환각 방지. Cloudflare D1 10GB·30초 제한, B2 단가 등 공식 문서 대조.</p>
+          </div>
+        </div>
+
+        <div class="tabs">
+          <button class="tab-btn active" data-t="p-cost">01 · 비용·병목 검산기</button>
+          <button class="tab-btn" data-t="p-rev">02 · Orca 적대적 리뷰</button>
+          <button class="tab-btn" data-t="p-adr">03 · 5줄 ADR 기록</button>
+        </div>
+
+        <div class="tab-panel active" id="p-cost">
+          <div class="p-box">
+            <div class="p-head"><strong class="mono">PROMPT 01 · 아키텍처 & 비용 폭탄 검산기</strong><button class="btn-copy" data-c="cp1">COPY</button></div>
+            <div class="p-body" id="cp1">지금 [기능명: 운동 인증 영상 업로드·피드 재생]을 구현하려고 해.
+예상 규모는 [동시 유저 500명 / 하루 30MB 영상 100개 업로드 / 영상당 10회 재생]이야.
+
+1. 현재 구조([Supabase Storage])를 "쓰면 안 되는 이유"와 제일 먼저 터질 병목 3가지를 먼저 말해줘.
+2. 대안 2개([Backblaze B2 + Cloudflare 앞단], [VPS + Postgres])와 비교해서 월 예상 비용을 공식 단가 기준으로 표로 계산해줘.
+3. 당장 갈아타지 않더라도, 나중에 1시간 만에 교체할 수 있게 코드 경계를 어떻게 나눠둬야 하는지 파일 단위로 제안해줘.</div>
+          </div>
+        </div>
+        <div class="tab-panel" id="p-rev">
+          <div class="p-box">
+            <div class="p-head"><strong class="mono">PROMPT 02 · Orca 병렬 창용 "적대적 리뷰어"</strong><button class="btn-copy" data-c="cp2">COPY</button></div>
+            <div class="p-body" id="cp2">너는 이 코드를 처음 보는 까다로운 시니어 아키텍트야. 칭찬은 빼고 문제만 찾아줘.
+방금 만든 변경사항(git diff / 마이그레이션)에서 아래 4가지 관점으로 실제로 터질 문제만 짚어줘:
+
+1. 유저가 10배 늘었을 때 비용 폭탄 또는 OOM(메모리 초과)이 날 지점
+2. 플랫폼 하드 리밋(Cloudflare D1 10GB·30초 쿼리 / 스토리지 Egress / 메모리 한도)에 걸릴 지점
+3. 인증·권한 우회 또는 스토리지/URL 노출 보안 구멍
+4. 구버전 앱 유저가 동시에 접속했을 때 깨질 스키마 변경</div>
+          </div>
+        </div>
+        <div class="tab-panel" id="p-adr">
+          <div class="p-box">
+            <div class="p-head"><strong class="mono">PROMPT 03 · 불안 없애는 5줄 ADR (결정 기록)</strong><button class="btn-copy" data-c="cp3">COPY</button></div>
+            <div class="p-body" id="cp3">방금 내린 기술 결정을 docs/decisions.md에 아래 5줄 형식으로만 짧게 기록해줘:
+1. 선택한 것:
+2. 버린 대안 2개:
+3. 지금 규모에서 이걸 고른 이유:
+4. 갈아타야 하는 숫자 트리거(예: 월 Egress 200GB / DB CPU 70%):
+5. 갈아탈 때 수정할 파일 목록:</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 05. PRO TIPS & SETUP ==================== -->
+      <section class="slide" data-b="05 · 100–120m" data-n="꿀팁 · 실전 세팅 & 원클릭 프롬프트">
+        <div class="kicker mono">05 · PRO TIPS, REAL WORKFLOW & ORCA PROMPTS</div>
+        <h1>꿀팁 — 지금 세팅하면 좋은 것 &<br/>Orca 바로 복붙 프롬프트</h1>
+        <p class="sub">
+          역할별 멀티 모델 분담 + 실제 매일 쓰는 자동화 세팅 + <strong>오늘 수업 끝나고 Orca(네온)에 그대로 붙여넣어 바로 세팅 끝내는 2단계 프롬프트</strong>입니다.
+        </p>
+
+        <div class="sec-h mono"><span>1. 멀티 모델 실전 역할 분담</span><span>MODEL ROUTING</span></div>
+        <div class="g4">
+          <div class="verdict move">
+            <div>
+              <span class="bdg lime mono">ORCHESTRATOR</span>
+              <div class="verdict-title" style="margin-top:8px">네온 (Neon)</div>
+              <div class="verdict-why" style="margin-top:6px">전체 흐름 설계 · 작업 분배 · 워커 지휘 총괄.</div>
+            </div>
+            <div class="verdict-cost mono">메인 지휘관</div>
+          </div>
+
+          <div class="verdict fix">
+            <div>
+              <span class="bdg dark mono">DESIGN · UI/UX</span>
+              <div class="verdict-title" style="margin-top:8px">Fable 5.2</div>
+              <div class="verdict-why" style="margin-top:6px">화면 레이아웃 · 시각 완성도 · 디자인 크리틱 전담.</div>
+            </div>
+            <div class="verdict-cost mono">디자인 특화</div>
+          </div>
+
+          <div class="verdict keep">
+            <div>
+              <span class="bdg mono">WORKER · CODING</span>
+              <div class="verdict-title" style="margin-top:8px">딥식 (DeepSeek)</div>
+              <div class="verdict-why" style="margin-top:6px">명확한 스펙 기반 반복 구현 · 대량 작업 초저가 병렬 실행.</div>
+            </div>
+            <div class="verdict-cost mono">가성비 구현 워커</div>
+          </div>
+
+          <div class="verdict fix" style="border-top-color:var(--lime)">
+            <div>
+              <span class="bdg lime mono">REVIEW · QA</span>
+              <div class="verdict-title" style="margin-top:8px">아스트라 6.3</div>
+              <div class="verdict-why" style="margin-top:6px">구현 완료 후 독립 코드 리뷰 · 버그/보안 검증 전담.</div>
+            </div>
+            <div class="verdict-cost mono">Fallback: 제미나이 · 오푸스 5.5</div>
+          </div>
+        </div>
+
+        <div class="sec-h mono"><span>2. 필립님 실전 워크플로우 꿀팁 6선</span><span>PASEO · VPS · AUTOMATION</span></div>
+        <div class="g3">
+          <div class="box ink">
+            <span class="bdg lime mono">01 · PASEO + VPS</span>
+            <div class="box-h" style="margin-top:8px">로컬 탈출 · 원격 호스트</div>
+            <p class="box-p">Orca 다음 단계: <b>Paseo + 원격 VPS</b>로 맥북 발열 0 + 폰으로 밖에서도 에이전트 지시 + 쿼터 자동 라우팅.</p>
+          </div>
+          <div class="box ink">
+            <span class="bdg dark mono">02 · COMMITTEE</span>
+            <div class="box-h" style="margin-top:8px">멀티 모델 교차 비평</div>
+            <p class="box-p">중요한 아키텍처·기획 결정 전 서로 다른 모델 2~3개에 동시 반론 요청 → "이게 맞나?" 의심 제거.</p>
+          </div>
+          <div class="box ink">
+            <span class="bdg lime mono">03 · ANTI-SLOP UI</span>
+            <div class="box-h" style="margin-top:8px">레퍼런스 → Fable → 정리</div>
+            <p class="box-p">지금 <span class="mono">design/toss</span> 작업에 직격탄: <b>design-references</b>로 3~5개 시안 먼저 피칭 → Fable 5.2 구현 → AI 티 제거.</p>
+          </div>
+          <div class="box ink">
+            <span class="bdg mono">04 · TAILSCALE + 자가복구</span>
+            <div class="box-h" style="margin-top:8px">사설망 + 2분 워치독</div>
+            <p class="box-p">Step 2 VPS 운영 시 관리자 툴은 <b>Tailscale 사설 IP</b>로만 접속 + <span class="mono">systemd</span> 자동 재시작·워치독.</p>
+          </div>
+          <div class="box ink">
+            <span class="bdg mono">05 · EGO-BROWSER</span>
+            <div class="box-h" style="margin-top:8px">실제 로그인 브라우저 자동화</div>
+            <p class="box-p">로그인 막히는 Playwright 대신 실제 크롬 세션(<span class="mono">ego-browser</span> / <span class="mono">Aside</span>)으로 관리자·심사 화면 직접 QA.</p>
+          </div>
+          <div class="box ink">
+            <span class="bdg mono">06 · OPEN-ASKS + RTK</span>
+            <div class="box-h" style="margin-top:8px">기억 유실 방지 · 토큰 절약</div>
+            <p class="box-p">긴 세션 컴팩션 대비 <span class="mono">open-asks.md</span>에 미완료 요청 1줄 추적 + <span class="mono">rtk</span>로 CLI 출력 토큰 압축.</p>
+          </div>
+        </div>
+
+        <div class="sec-h mono"><span>3. 바로 세팅할 실전 링크 5선</span><span>LINKS & REPOS</span></div>
+        <div class="g2">
+          <a href="https://t.me/justdegenguy/5776" target="_blank" rel="noopener noreferrer" style="text-decoration:none;color:inherit">
+            <div class="box ink" style="height:100%">
+              <div style="display:flex;justify-content:space-between;align-items:center"><span class="bdg lime mono">COST TIP</span><span class="mono" style="font-size:11px;color:var(--ink-2)">t.me/justdegenguy/5776 ↗</span></div>
+              <div class="box-h" style="margin-top:8px">제미나이 싸게 구독하는 꿀팁</div>
+              <p class="box-p">AI 구독비 아끼는 실전 결제 루트 정리.</p>
+            </div>
+          </a>
+          <a href="https://github.com/HyunSeob/iphone-cli" target="_blank" rel="noopener noreferrer" style="text-decoration:none;color:inherit">
+            <div class="box ink" style="height:100%">
+              <div style="display:flex;justify-content:space-between;align-items:center"><span class="bdg dark mono">MOBILE CLI</span><span class="mono" style="font-size:11px;color:var(--ink-2)">HyunSeob/iphone-cli ↗</span></div>
+              <div class="box-h" style="margin-top:8px">아이폰 CLI로 아이폰 자동화</div>
+              <p class="box-p">터미널·에이전트에서 실기기 아이폰 앱 테스트 자동화 (Expo 테스트 최적).</p>
+            </div>
+          </a>
+          <a href="https://github.com/imkimchi/research-all" target="_blank" rel="noopener noreferrer" style="text-decoration:none;color:inherit">
+            <div class="box ink" style="height:100%">
+              <div style="display:flex;justify-content:space-between;align-items:center"><span class="bdg lime mono">RESEARCH SKILL</span><span class="mono" style="font-size:11px;color:var(--ink-2)">imkimchi/research-all ↗</span></div>
+              <div class="box-h" style="margin-top:8px">리서치 스킬 (research-all)</div>
+              <p class="box-p">웹·X(트위터)·레딧·커뮤니티 병렬 조사 + SIFT 교차 검증 스킬.</p>
+            </div>
+          </a>
+          <a href="https://github.com/imkimchi/design-references" target="_blank" rel="noopener noreferrer" style="text-decoration:none;color:inherit">
+            <div class="box ink" style="height:100%">
+              <div style="display:flex;justify-content:space-between;align-items:center"><span class="bdg dark mono">DESIGN SKILL</span><span class="mono" style="font-size:11px;color:var(--ink-2)">imkimchi/design-references ↗</span></div>
+              <div class="box-h" style="margin-top:8px">디자인 레퍼런스 스킬 (design-references)</div>
+              <p class="box-p">AI 슬롭 차단 · Recent.design / Godly / Mobbin / Rive 기반 3~5안 먼저 피칭.</p>
+            </div>
+          </a>
+        </div>
+        <div style="margin-top:10px">
+          <a href="https://github.com/imkimchi/paseo-auto-router" target="_blank" rel="noopener noreferrer" style="text-decoration:none;color:inherit">
+            <div class="box" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-color:var(--line)">
+              <div><span class="bdg mono" style="margin-right:8px">BONUS · PASEO</span><b>paseo-auto-router</b> <span class="box-p" style="margin-left:6px">— Paseo에서 모델·추론 강도·쿼터 자동 전환 플러그인</span></div>
+              <span class="mono" style="font-size:11.5px">github.com/imkimchi/paseo-auto-router ↗</span>
+            </div>
+          </a>
+        </div>
+
+        <!-- ★ ORCA / NEON 2-STEP AUTO-SETUP PROMPTS ★ -->
+        <div class="sec-h mono"><span>4. Orca (네온)에 바로 먹이는 2단계 자동 세팅 프롬프트</span><span>COPY & PASTE</span></div>
+        <div class="tabs">
+          <button class="tab-btn active" data-t="op-1">STEP 1 · Aside/ego 가입 페이지만 띄우기</button>
+          <button class="tab-btn" data-t="op-2">STEP 2 · 세팅 완료 후 원클릭 자동 구축·이관</button>
+        </div>
+
+        <div class="tab-panel active" id="op-1">
+          <div class="p-box">
+            <div class="p-head">
+              <strong class="mono">ORCA PROMPT 1 · 가입 페이지 자동 오픈 + 터미널 원클릭 키 입력기</strong>
+              <button class="btn-copy" data-c="oc1">COPY</button>
+            </div>
+            <div class="p-body" id="oc1">지금부터 내 개발 환경 업그레이드 + 복근사관학교(abs-academy-app) Step 1 비용 최적화를 준비하려고 해.
+너는 지금 코드를 바로 고치지 말고, 먼저 내가 직접 가입·키 발급할 페이지만 브라우저 도구(Aside 또는 ego-browser)로 탭으로 깔끔하게 띄워줘.
+
+[띄워줄 페이지 목록]
+1. Backblaze B2 가입/콘솔: https://www.backblaze.com/sign-up/cloud-storage (인증 사진·30MB 운동 영상 저장용)
+2. Cloudflare 대시보드: https://dash.cloudflare.com/ (B2 앞단 Egress $0 연결 + Pages/Workers용)
+3. Tailscale 가입: https://login.tailscale.com/ (향후 Step 2 VPS 사설망 접속 대비)
+4. 제미나이 구독 꿀팁 참고: https://t.me/justdegenguy/5776
+
+[중요 규칙 — 보안 & 초간편 터미널 입력]
+- 가입, 로그인, 결제, API 키 발급은 절대 네가 추측하거나 대신 입력하지 말고 멈춰서 내가 직접 하게 둬.
+- 특히 복근사관학교는 고객사((주)조이엘) 운영 프로젝트니까, 실운영용 Backblaze B2 · Cloudflare 계정은 "개인 계정 말고 고객사 명의 생성 → 내 계정 초대"가 맞는지 먼저 한 줄로 주의 안내해줘.
+- 내가 "가입 다 했고 키 발급했어"라고 말하면:
+  1) 채팅창에 키를 절대 붙여넣지 못하게 하고,
+  2) **Orca 터미널에서 바로 실행되는 대화형 입력 스크립트(`read -rs` 마스킹 입력)**를 만들어 띄워줘.
+  3) 내가 터미널에서 한 줄씩 붙여넣기만 하면 자동으로 필요한 `.env` / `.env.local`에 변수명 맞춰 저장되고, 화면·채팅·로그에 키 값이 절대 출력되지 않게 처리해줘.
+  4) 저장할 항목: `B2_KEY_ID`, `B2_APP_KEY`, `B2_BUCKET_NAME`, `B2_ENDPOINT`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` (비워두고 엔터 치면 기존 값 유지).
+  5) 끝나면 `.gitignore`에 포함돼 있는지 확인하고 `세팅 완료 (값은 숨김)`만 알려줘.</div>
+          </div>
+        </div>
+
+        <div class="tab-panel" id="op-2">
+          <div class="p-box">
+            <div class="p-head">
+              <strong class="mono">ORCA PROMPT 2 · 가입 완료 후 원클릭 자동 세팅 & Step 1 이관 마스터</strong>
+              <button class="btn-copy" data-c="oc2">COPY</button>
+            </div>
+            <div class="p-body" id="oc2">가입이랑 `.env` 키 입력 끝냈어. 이제 네가 오케스트레이터(네온) 역할로 아래 3단계를 순서대로 자동 세팅해줘. (작업 전 간단한 실행 계획만 먼저 보여주고 바로 진행해)
+
+### 1단계: 필수 스킬 & 워크플로우 자동 세팅
+- 아래 스킬 2개를 README 안내대로 내 컴퓨터에 설치하고 정상 설치 여부까지 검증해줘:
+  1) 리서치 스킬: https://github.com/imkimchi/research-all
+  2) 디자인 레퍼런스 스킬: https://github.com/imkimchi/design-references
+- 아이폰 실기기 자동화(https://github.com/HyunSeob/iphone-cli) 설치 가능 여부(macOS/연결 도구) 확인해서 바로 쓸 수 있게 준비해줘.
+- 프로젝트 루트에 아래 2개 파일을 만들고 `CLAUDE.md`에 1줄씩 규칙을 연결해줘 (기존 200줄 상한 유지):
+  - `open-asks.md`: 긴 세션 컴팩션 시 요청 누락 방지용 미완료 작업 1줄 목록
+  - `docs/decisions.md`: 큰 기술 결정마다 5줄 ADR(선택 / 버린 대안 2개 / 이유 / 전환 숫자 트리거 / 수정 파일) 기록
+
+### 2단계: 멀티 모델 역할 분담 규칙 추가 (`CLAUDE.md`)
+- 오케스트레이터: 네온(Neon)
+- UI/UX 디자인: `design-references`로 3~5개 시안 먼저 피칭 → Fable 5.2로 구현 (AI 슬롭 금지)
+- 반복 구현 워커: 딥식(DeepSeek)
+- 독립 코드 리뷰/검수: 아스트라 6.3 (Fallback: 제미나이 / 오푸스 5.5) — 구현 창과 분리해서 "유저 10배 시 비용·OOM·보안 구멍" 적대적 리뷰 후 커밋
+
+### 3단계: 탈 Supabase · Step 1 비용 최적화 (Cloudflare + Backblaze B2)
+- PaaS 종량제 대신 아래 3가지를 설계→승인→구현해줘:
+  1) 인증 사진·30MB 운동 영상 저장소(`app/src/lib/photos.ts`, `feed.ts` 등)를 Backblaze B2 + Cloudflare 앞단(Worker 서명 URL, Egress $0)으로 교체
+  2) DB 이관 옵션 비교 실행안 제시: ① Cloudflare D1($5/월, 250억 읽기·30일 백업, Worker API 권한 체크) vs ② Neon Postgres($0~10/월, 82개 마이그레이션 그대로 유지) — 내가 고른 쪽으로 이관 진행
+  3) 관리자 웹을 Cloudflare Pages로 배포 구성 + 공지 사진 브라우저→B2 직접 업로드 + 보안 헤더·Apple 로그인·접근 제어 점검
+- 매 단계 끝날 때마다 권한·계산 테스트 + Playwright E2E 통과 여부 확인해서 보고해줘.</div>
+          </div>
+        </div>
+
+        <div class="note">
+          <b>강사 메모</b> 수업 끝날 때 학생 노트북 Orca에서 <code>STEP 1</code> 프롬프트 돌리는 것까지 같이 보고 마무리하면 만족도가 압도적입니다.
+        </div>
+      </section>
+
+      <!-- FOOTER -->
+      <div class="foot">
+        <button class="btn-nav" id="prevBtn">← 이전</button>
+        <span class="mono" style="font-size:12px;color:var(--ink-2)" id="prog">1 / 5</span>
+        <button class="btn-nav next" id="nextBtn">다음 →</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+  const slides = [...document.querySelectorAll('.slide')];
+  const navLis = [...document.querySelectorAll('#nav li')];
+  const tBadge = document.getElementById('tBadge');
+  const tName = document.getElementById('tName');
+  const prog = document.getElementById('prog');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+
+  let cur = 0;
+  const done = new Set(JSON.parse(localStorage.getItem('abs_ot_v2_done') || '[]'));
+
+  function syncDone() {
+    navLis.forEach((li, i) => {
+      const b = li.querySelector('.nav-box');
+      li.classList.toggle('done', done.has(i));
+      b.textContent = done.has(i) ? '✓' : '';
+    });
+    localStorage.setItem('abs_ot_v2_done', JSON.stringify([...done]));
+  }
+
+  function go(i) {
+    cur = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach((s, idx) => s.classList.toggle('active', idx === cur));
+    navLis.forEach((li, idx) => li.classList.toggle('active', idx === cur));
+    tBadge.textContent = slides[cur].dataset.b;
+    tName.textContent = slides[cur].dataset.n;
+    prog.textContent = `${cur + 1} / ${slides.length}`;
+    prevBtn.disabled = cur === 0;
+    nextBtn.disabled = cur === slides.length - 1;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  navLis.forEach((li, i) => li.addEventListener('click', (e) => {
+    if (e.target.classList.contains('nav-box')) {
+      done.has(i) ? done.delete(i) : done.add(i);
+      syncDone();
+      return;
+    }
+    go(i);
+  }));
+  prevBtn.addEventListener('click', () => go(cur - 1));
+  nextBtn.addEventListener('click', () => { done.add(cur); syncDone(); go(cur + 1); });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'INPUT') return;
+    if (e.key === 'ArrowRight') go(cur + 1);
+    if (e.key === 'ArrowLeft') go(cur - 1);
+    if (e.key.toLowerCase() === 'z') document.body.classList.toggle('zen');
+  });
+
+  document.getElementById('zenBtn').addEventListener('click', () => {
+    if (window.innerWidth <= 880) document.body.classList.toggle('m-open');
+    else document.body.classList.toggle('zen');
+  });
+
+  // Instructor Note Toggle
+  const stuBtn = document.getElementById('stuBtn');
+  stuBtn.addEventListener('click', () => {
+    const off = document.body.classList.toggle('student');
+    stuBtn.textContent = off ? 'OFF' : 'ON';
+    stuBtn.classList.toggle('on', off);
+  });
+
+  // Live Cost Bar Simulator + Interactive VPS Crossover Chart Marker
+  const rUsr = document.getElementById('rUsr');
+  const rSz = document.getElementById('rSz');
+  const rVw = document.getElementById('rVw');
+
+  // Map user count (100..5000) to chart X coordinate (piecewise matching X labels)
+  const xPts = [
+    [100, 80], [300, 209], [500, 316], [2000, 435], [3500, 580], [5000, 720]
+  ];
+  function userToX(u) {
+    for (let i = 0; i < xPts.length - 1; i++) {
+      const [u0, x0] = xPts[i], [u1, x1] = xPts[i + 1];
+      if (u <= u1) return x0 + ((u - u0) / (u1 - u0)) * (x1 - x0);
+    }
+    return 720;
+  }
+  function costToY(usd) {
+    const clamped = Math.min(500, Math.max(0, usd));
+    return 225 - (clamped / 500) * 205;
+  }
+
+  function calc() {
+    const usr = +rUsr.value, sz = +rSz.value, vw = +rVw.value;
+    const up = Math.round(usr * 0.2);
+    document.getElementById('vUsr').textContent = `${usr.toLocaleString()}명`;
+    document.getElementById('vSz').textContent = `${sz} MB`;
+    document.getElementById('vVw').textContent = `${vw}회`;
+
+    const storGB = (up * sz * 30) / 1000;
+    const egGB = storGB * vw;
+    const supaOver = Math.max(0, egGB - 250) * 0.09;
+    const bunny = Math.max(10, (usr / 500) * 10);
+    const asis = 25 + 20 + bunny + supaOver;
+
+    const b2 = storGB * 0.006;
+    const isStep2 = usr >= 2000;
+    let tobe, labelTitle, barDetail, advice;
+
+    if (!isStep2) {
+      // Step 1: Cloudflare Workers+D1 ($5 paid plan) + Backblaze B2 ($0.006/GB, Egress $0)
+      tobe = 5 + b2;
+      labelTitle = 'TO-BE · STEP 1 (Cloudflare Workers+D1 + Backblaze B2)';
+      barDetail = `CF(Workers+D1) $5 + B2 $${b2.toFixed(1)} (Egress $0)`;
+      advice = '권장: Step 1 (CF D1 + B2로 월 $6~12 컷!)';
+    } else {
+      // Step 2 (2,000명+): VPS ($15~$36) + CF ($5) + B2
+      const vps = usr <= 3000 ? 15 : (usr <= 4000 ? 25 : 35);
+      const cf = 5;
+      tobe = vps + cf + b2;
+      labelTitle = 'TO-BE · STEP 2 (VPS 전환 + Backblaze B2 + CF 고정비)';
+      barDetail = `VPS $${vps} + CF $${cf} + B2 $${b2.toFixed(1)} (Egress $0)`;
+      advice = '★ 권장: Step 2 (D1/워커 한계 → VPS 고정비 전환!)';
+    }
+
+    const save = asis - tobe;
+    const pct = asis > 0 ? Math.round((save / asis) * 100) : 0;
+
+    const maxScale = Math.max(220, asis * 1.06);
+    document.getElementById('dAsis').textContent = `$${Math.round(asis)}/월`;
+    document.getElementById('dTobe').textContent = `$${Math.round(tobe)}/월`;
+    document.getElementById('tobeTitle').textContent = labelTitle;
+    document.getElementById('bAsisLbl').textContent = `$${asis.toFixed(1)} / 월`;
+    document.getElementById('bTobeLbl').textContent = `$${tobe.toFixed(1)} / 월`;
+    document.getElementById('bAsis').style.width = `${Math.min(100, (asis / maxScale) * 100)}%`;
+    document.getElementById('bTobe').style.width = `${Math.max(12, Math.min(100, (tobe / maxScale) * 100))}%`;
+    document.getElementById('bAsis').textContent = supaOver > 0 ? `Supabase 초과 +$${supaOver.toFixed(1)}` : 'PaaS 기본 요금';
+    document.getElementById('bTobe').textContent = barDetail;
+    document.getElementById('simSave').textContent = `월 $${Math.round(save)} 절감 (-${pct}%)`;
+    document.getElementById('chartBadge').textContent = `${usr.toLocaleString()}명 기준 · 연 $${Math.round(save * 12).toLocaleString()} 절감`;
+    document.getElementById('simStat').textContent = `일일 영상 ${up}개 · 월 전송량(Egress): ${egGB >= 1000 ? (egGB/1000).toFixed(2)+' TB' : Math.round(egGB)+' GB'} · 월 저장: ${Math.round(storGB)} GB`;
+    document.getElementById('simAdvice').textContent = advice;
+
+    // Move live SVG marker
+    const mx = userToX(usr);
+    const yP = costToY(asis);
+    const yO = costToY(tobe);
+    document.getElementById('mkLine').setAttribute('x1', mx);
+    document.getElementById('mkLine').setAttribute('x2', mx);
+    document.getElementById('mkPaaS').setAttribute('cx', mx);
+    document.getElementById('mkPaaS').setAttribute('cy', yP);
+    document.getElementById('mkOpt').setAttribute('cx', mx);
+    document.getElementById('mkOpt').setAttribute('cy', yO);
+    const tagX = Math.min(670, Math.max(120, mx));
+    document.getElementById('mkTagBg').setAttribute('x', tagX - 56);
+    document.getElementById('mkTag').setAttribute('x', tagX);
+    document.getElementById('mkTag').textContent = `${usr.toLocaleString()}명 · ${isStep2 ? 'Step 2' : 'Step 1'}`;
+  }
+  [rUsr, rSz, rVw].forEach(el => el.addEventListener('input', calc));
+  calc();
+
+  // Tabs (scoped per slide)
+  document.querySelectorAll('.tabs').forEach(group => {
+    const btns = [...group.querySelectorAll('.tab-btn')];
+    btns.forEach(btn => btn.addEventListener('click', () => {
+      btns.forEach(b => {
+        b.classList.toggle('active', b === btn);
+        document.getElementById(b.dataset.t).classList.toggle('active', b === btn);
+      });
+    }));
+  });
+
+  // Security Checklist
+  document.querySelectorAll('#secList li').forEach(li => li.addEventListener('click', () => {
+    li.classList.toggle('on');
+    li.querySelector('.chk-sq').textContent = li.classList.contains('on') ? '✓' : '';
+  }));
+
+  // Copy Buttons
+  document.querySelectorAll('.btn-copy').forEach(btn => btn.addEventListener('click', async () => {
+    const txt = document.getElementById(btn.dataset.c).textContent;
+    try {
+      await navigator.clipboard.writeText(txt);
+      btn.textContent = 'COPIED ✓';
+      setTimeout(() => btn.textContent = 'COPY', 1300);
+    } catch { btn.textContent = 'COPY'; }
+  }));
+
+  syncDone();
+  go(0);
+</script>
+</body>
+</html>
