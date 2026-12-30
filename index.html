@@ -899,45 +899,16 @@ export const maxDuration = <span class="err">300</span>; // 한 조 전체 눈�
           </div>
         </div>
 
-        <div class="tabs">
-          <button class="tab-btn active" data-t="p-cost">01 · 비용·병목 검산기</button>
-          <button class="tab-btn" data-t="p-rev">02 · Orca 적대적 리뷰</button>
-          <button class="tab-btn" data-t="p-adr">03 · 5줄 ADR 기록</button>
-        </div>
-
-        <div class="tab-panel active" id="p-cost">
-          <div class="p-box">
-            <div class="p-head"><strong class="mono">PROMPT 01 · 아키텍처 & 비용 폭탄 검산기</strong><button class="btn-copy" data-c="cp1">COPY</button></div>
-            <div class="p-body" id="cp1">지금 [기능명: 운동 인증 영상 업로드·피드 재생]을 구현하려고 해.
-예상 규모는 [동시 유저 500명 / 하루 30MB 영상 100개 업로드 / 영상당 10회 재생]이야.
-
-1. 현재 구조([Supabase Storage])를 "쓰면 안 되는 이유"와 제일 먼저 터질 병목 3가지를 먼저 말해줘.
-2. 대안 2개([Backblaze B2 + Cloudflare 앞단], [VPS + Postgres])와 비교해서 월 예상 비용을 공식 단가 기준으로 표로 계산해줘.
-3. 당장 갈아타지 않더라도, 나중에 1시간 만에 교체할 수 있게 코드 경계를 어떻게 나눠둬야 하는지 파일 단위로 제안해줘.</div>
+        <div class="sec-h mono"><span>결정마다 남기는 5줄 ADR 습관 (docs/decisions.md)</span><span>NO MORE DOUBT</span></div>
+        <div class="box ink">
+          <div class="box-p" style="color:var(--ink);font-weight:600">
+            큰 기술 결정을 내릴 때마다 AI한테 딱 5줄만 남기게 하면 "내가 맞게 골랐나?" 불안이 사라집니다.
           </div>
-        </div>
-        <div class="tab-panel" id="p-rev">
-          <div class="p-box">
-            <div class="p-head"><strong class="mono">PROMPT 02 · Orca 병렬 창용 "적대적 리뷰어"</strong><button class="btn-copy" data-c="cp2">COPY</button></div>
-            <div class="p-body" id="cp2">너는 이 코드를 처음 보는 까다로운 시니어 아키텍트야. 칭찬은 빼고 문제만 찾아줘.
-방금 만든 변경사항(git diff / 마이그레이션)에서 아래 4가지 관점으로 실제로 터질 문제만 짚어줘:
-
-1. 유저가 10배 늘었을 때 비용 폭탄 또는 OOM(메모리 초과)이 날 지점
-2. 플랫폼 하드 리밋(Cloudflare D1 10GB·30초 쿼리 / 스토리지 Egress / 메모리 한도)에 걸릴 지점
-3. 인증·권한 우회 또는 스토리지/URL 노출 보안 구멍
-4. 구버전 앱 유저가 동시에 접속했을 때 깨질 스키마 변경</div>
-          </div>
-        </div>
-        <div class="tab-panel" id="p-adr">
-          <div class="p-box">
-            <div class="p-head"><strong class="mono">PROMPT 03 · 불안 없애는 5줄 ADR (결정 기록)</strong><button class="btn-copy" data-c="cp3">COPY</button></div>
-            <div class="p-body" id="cp3">방금 내린 기술 결정을 docs/decisions.md에 아래 5줄 형식으로만 짧게 기록해줘:
-1. 선택한 것:
-2. 버린 대안 2개:
-3. 지금 규모에서 이걸 고른 이유:
-4. 갈아타야 하는 숫자 트리거(예: 월 Egress 200GB / DB CPU 70%):
-5. 갈아탈 때 수정할 파일 목록:</div>
-          </div>
+          <ul class="bullets" style="margin-top:10px">
+            <li><b>1. 선택한 것</b> / <b>2. 버린 대안 2개</b> / <b>3. 지금 규모에서 고른 이유</b></li>
+            <li><b>4. 갈아타야 하는 숫자 트리거</b> (예: D1 8GB 도달 · 2,000명 돌파 · ZIP 워커 필요)</li>
+            <li><b>5. 갈아탈 때 수정할 파일 목록</b> — 실제 복붙 프롬프트는 다음 챕터(<b>05 · STEP 3</b>)에 통합!</li>
+          </ul>
         </div>
       </section>
 
@@ -946,7 +917,7 @@ export const maxDuration = <span class="err">300</span>; // 한 조 전체 눈�
         <div class="kicker mono">05 · PRO TIPS, REAL WORKFLOW & ORCA PROMPTS</div>
         <h1>꿀팁 — 지금 세팅하면 좋은 것 &<br/>Orca 바로 복붙 프롬프트</h1>
         <p class="sub">
-          역할별 멀티 모델 분담 + 실제 매일 쓰는 자동화 세팅 + <strong>오늘 수업 끝나고 Orca(네온)에 그대로 붙여넣어 바로 세팅 끝내는 2단계 프롬프트</strong>입니다.
+          역할별 멀티 모델 분담 + 실제 매일 쓰는 자동화 세팅 + <strong>오늘 수업 끝나고 Orca(네온)에 그대로 붙여넣어 세팅·이관·검증까지 끝내는 3단계 프롬프트</strong>입니다.
         </p>
 
         <div class="sec-h mono"><span>1. 멀티 모델 실전 역할 분담</span><span>MODEL ROUTING</span></div>
@@ -1062,11 +1033,12 @@ export const maxDuration = <span class="err">300</span>; // 한 조 전체 눈�
           </a>
         </div>
 
-        <!-- ★ ORCA / NEON 2-STEP AUTO-SETUP PROMPTS ★ -->
-        <div class="sec-h mono"><span>4. Orca (네온)에 바로 먹이는 2단계 자동 세팅 프롬프트</span><span>COPY & PASTE</span></div>
+        <!-- ★ ORCA / NEON 3-STEP AUTO-SETUP & AUDIT PROMPTS ★ -->
+        <div class="sec-h mono"><span>4. Orca (네온)에 바로 먹이는 3단계 프롬프트</span><span>COPY & PASTE</span></div>
         <div class="tabs">
-          <button class="tab-btn active" data-t="op-1">STEP 1 · Aside/ego 가입 페이지만 띄우기</button>
-          <button class="tab-btn" data-t="op-2">STEP 2 · 세팅 완료 후 원클릭 자동 구축·이관</button>
+          <button class="tab-btn active" data-t="op-1">STEP 1 · 가입 페이지 + 터미널 키 입력</button>
+          <button class="tab-btn" data-t="op-2">STEP 2 · 원클릭 자동 구축·이관</button>
+          <button class="tab-btn" data-t="op-3">STEP 3 · 아키텍처·비용 폭탄·보안 통합 검사기</button>
         </div>
 
         <div class="tab-panel active" id="op-1">
@@ -1125,6 +1097,35 @@ export const maxDuration = <span class="err">300</span>; // 한 조 전체 눈�
   2) DB 이관 옵션 비교 실행안 제시: ① Cloudflare D1($5/월, 250억 읽기·30일 백업, Worker API 권한 체크) vs ② Neon Postgres($0~10/월, 82개 마이그레이션 그대로 유지) — 내가 고른 쪽으로 이관 진행
   3) 관리자 웹을 Cloudflare Pages로 배포 구성 + 공지 사진 브라우저→B2 직접 업로드 + 보안 헤더·Apple 로그인·접근 제어 점검
 - 매 단계 끝날 때마다 권한·계산 테스트 + Playwright E2E 통과 여부 확인해서 보고해줘.</div>
+          </div>
+        </div>
+
+        <div class="tab-panel" id="op-3">
+          <div class="p-box">
+            <div class="p-head">
+              <strong class="mono">ORCA PROMPT 3 · 아키텍처 · 비용 폭탄 · 보안 통합 검사기 (적대적 리뷰 + 5줄 ADR)</strong>
+              <button class="btn-copy" data-c="oc3">COPY</button>
+            </div>
+            <div class="p-body" id="oc3">너는 이 프로젝트를 처음 보는 까다로운 시니어 아키텍트 겸 보안 감사관이야. 칭찬은 빼고 실제로 터질 문제만 숫자와 코드 경로 근거로 짚어줘.
+현재 레포(또는 방금 끝낸 변경사항 / git diff)를 대상으로 아래 4가지를 한 번에 점검해줘:
+
+### 1. 아키텍처 & 비용 폭탄 검산 (현재 500명 vs 10배 성장 5,000명)
+- 현재 구조에서 "쓰면 안 되는 이유"와 유저·트래픽이 10배 늘었을 때 제일 먼저 터질 병목 3가지를 먼저 말해줘.
+- 사진·영상 Egress, DB 읽기/쓰기, 서버 실행 비용을 공식 단가 기준으로 계산해서 [현재 구조 vs Cloudflare(D1+Workers)+Backblaze B2 vs VPS] 월 예상 비용 표를 뽑아줘.
+- 당장 안 옮겨도 나중에 1시간 만에 갈아끼울 수 있게 코드 경계(인터페이스)가 잘 분리돼 있는지 확인해줘.
+
+### 2. 플랫폼 하드 리밋 & 메모리 OOM 점검
+- Cloudflare D1(10GB 용량 · 30초 쿼리 · 인덱스 누락 풀스캔), 서버리스 타임아웃, 대용량 업로드/ZIP 메모리 초과(OOM) 위험 지점을 파일·라인 단위로 찾아줘.
+- 구버전 앱 유저가 동시에 접속했을 때 깨질 DB 스키마/API 변경이 있는지 확인해줘.
+
+### 3. 보안 & 스토어 심사 구멍 점검
+- 인증·권한 우회(다른 조/타인 데이터 접근, 관리자 라우트 권한 누락, 임의 이메일 가입) 여부
+- 프라이빗 사진·영상 URL 노출(B2 서명 URL 만료·권한 검증 / Bunny 토큰 인증) 및 비밀값 노출·보안 헤더(`CSP`, `X-Frame-Options`, `Referrer-Policy`) 누락 여부
+- 앱스토어/플레이스토어 심사 리젝 포인트(Apple 로그인 4.8, 계정 삭제, 신고/차단, 결제 문구) 점검
+
+### 4. 결정 기록 (5줄 ADR 자동 정리)
+- 이번 점검에서 내린 핵심 아키텍처 결정을 `docs/decisions.md`에 아래 5줄 형식으로 추가해줘:
+  1) 선택한 것 / 2) 버린 대안 2개 / 3) 지금 규모에서 고른 이유 / 4) 갈아타야 하는 숫자 트리거 / 5) 갈아탈 때 수정할 파일 목록</div>
           </div>
         </div>
 
